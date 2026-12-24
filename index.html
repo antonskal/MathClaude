@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arithmetic drill</title>
+<meta name="claude:search" content="A timed mental arithmetic game in the style of Zetamac. A person picks operations, number ranges and a time from 30 seconds to 10 minutes, then answers as many problems as they can. A progress page shows the daily streak as a habit matrix and a graph of scores over time. Looks like squared exercise paper and a green chalkboard, with one color for each operation and red pen marks.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<claude-header class="top">
+  <a class="name" href="#drill">Arithmetic drill</a>
+  <nav aria-label="Pages"><a href="#drill" id="nav-drill">Drill</a><a href="#progress" id="nav-progress">Progress</a></nav>
+</claude-header>
+
+<main>
+  <section id="page-drill" class="paper">
+    <form id="setup" class="wide" novalidate>
+      <h1>How many can you answer in <span id="h-dur">2 minutes</span>?</h1>
+      <div class="pairs">
+        <fieldset class="pair">
+          <legend class="sr">Addition and subtraction</legend>
+          <div class="tiles">
+            <label class="tile c-a"><input type="checkbox" id="op-a" value="a"><b aria-hidden="true">+</b><span>Addition</span></label>
+            <label class="tile c-s"><input type="checkbox" id="op-s" value="s"><b aria-hidden="true">−</b><span>Subtraction</span></label>
+          </div>
+          <div class="ranges" id="ranges-add">
+            <p><span>First number</span><input id="add-0" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Sums, first number from"> to <input id="add-1" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Sums, first number up to"></p>
+            <p><span>Second number</span><input id="add-2" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Sums, second number from"> to <input id="add-3" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Sums, second number up to"></p>
+          </div>
+          <p class="hint">Subtraction is these sums run backwards.</p>
+          <p class="error" id="err-add" role="alert"></p>
+        </fieldset>
+        <fieldset class="pair">
+          <legend class="sr">Multiplication and division</legend>
+          <div class="tiles">
+            <label class="tile c-m"><input type="checkbox" id="op-m" value="m"><b aria-hidden="true">×</b><span>Multiplication</span></label>
+            <label class="tile c-d"><input type="checkbox" id="op-d" value="d"><b aria-hidden="true">÷</b><span>Division</span></label>
+          </div>
+          <div class="ranges" id="ranges-mul">
+            <p><span>First number</span><input id="mul-0" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Products, first number from"> to <input id="mul-1" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Products, first number up to"></p>
+            <p><span>Second number</span><input id="mul-2" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Products, second number from"> to <input id="mul-3" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Products, second number up to"></p>
+          </div>
+          <p class="hint">Division is these products run backwards.</p>
+          <p class="error" id="err-mul" role="alert"></p>
+        </fieldset>
+      </div>
+      <p class="error" id="err-ops" role="alert"></p>
+      <div class="go">
+        <fieldset class="seg" id="durations"><legend class="sr">Time</legend></fieldset>
+        <button class="main" id="start">Start</button>
+        <p id="setup-best"></p>
+        <button type="button" class="link" id="reset" hidden>Back to standard settings</button>
+      </div>
+    </form>
+
+    <div id="game" class="wide" hidden>
+      <div class="hud">
+        <p><b id="left">120</b> <span id="left-unit">seconds left</span></p>
+        <p>Score <b id="score">0</b></p>
+      </div>
+      <div class="time" aria-hidden="true"><i id="time-bar"></i></div>
+      <label class="problem"><span><span id="question"></span> =</span><input id="answer" inputmode="numeric" maxlength="9" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer"></label>
+      <div class="foot">
+        <p>The next problem appears as soon as you’re right.</p>
+        <button type="button" class="plain" id="quit">End without saving</button>
+      </div>
+    </div>
+
+    <div id="result" class="wide" hidden>
+      <div class="mark">
+        <div class="score">
+          <h1 id="final" tabindex="-1"></h1>
+          <svg viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M232 28C170 2 62 10 26 66C-6 122 42 184 142 190C236 194 296 146 284 88C274 36 196 8 112 24"/></svg>
+        </div>
+        <div class="verdict">
+          <h2 id="verdict"></h2>
+          <p id="verdict-more"></p>
+          <div class="acts">
+            <button type="button" class="main" id="again">Drill again</button>
+            <button type="button" class="plain" id="change">Change settings</button>
+            <a class="plain" href="#progress">See progress</a>
+          </div>
+        </div>
+      </div>
+      <div class="sheet" id="sheet">
+        <section><h3>Time per answer</h3><div id="result-speed"></div></section>
+        <section><h3>Slowest answers</h3><ol id="slowest"></ol></section>
+      </div>
+    </div>
+  </section>
+
+  <section id="page-progress" hidden>
+    <div class="band">
+      <div class="wide">
+        <div class="streak">
+          <h1><b id="streak"></b> <span id="streak-unit"></span></h1>
+          <p id="streak-more"></p>
+        </div>
+        <dl class="facts" id="facts"></dl>
+        <div class="weeks" id="weeks" tabindex="0" role="application" aria-describedby="matrix-help"></div>
+        <div class="key">
+          <p id="matrix-help">One square is one day. Fill a square by finishing a drill.</p>
+          <ul id="matrix-key" aria-label="Drills in a day"></ul>
+          <div id="pager" hidden><button type="button" id="older">Earlier</button><button type="button" id="newer">Later</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wide work">
+      <h2 id="finding"></h2>
+      <div id="slice">
+        <div class="filters">
+          <label>Drill <select id="f-drill"></select></label>
+          <fieldset class="seg" id="f-range"><legend class="sr">Period</legend></fieldset>
+          <fieldset class="seg" id="f-mode"><legend class="sr">Group by</legend></fieldset>
+        </div>
+        <p class="legend" id="legend"></p>
+        <div id="chart" tabindex="0" role="application"></div>
+        <div class="sheet">
+          <section><h3>Time per answer</h3><div id="speed"></div></section>
+          <section><h3>Drills</h3>
+            <table><thead><tr><th>When</th><th>Score</th><th>Per minute</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="rows"></tbody></table>
+            <button type="button" class="plain" id="more" hidden></button>
+          </section>
+        </div>
+      </div>
+      <div class="data">
+        <p id="saved"></p>
+        <button type="button" class="link" id="export">Export history</button>
+        <button type="button" class="link" id="import">Import history</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="tip" role="status" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<script src="js/core.js"></script>
+<script src="js/dom.js"></script>
+<script src="js/store.js"></script>
+<script src="js/drill.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
